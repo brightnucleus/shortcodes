@@ -6,6 +6,13 @@ use BrightNucleus\Config\Config;
 use BrightNucleus\Config\ConfigInterface;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Test ShortcodeAttsParser.
+ *
+ * @uses \BrightNucleus\Shortcode\ShortcodeAttsParser::__construct
+ * @uses \BrightNucleus\Shortcode\ShortcodeAttsParser::default_atts
+ * @uses \BrightNucleus\Shortcode\ShortcodeAttsParser::validated_atts
+ */
 final class ShortcodeAttsParserTest extends TestCase {
 
 	/**

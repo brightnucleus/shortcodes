@@ -385,7 +385,7 @@ class ShortcodeManager implements ShortcodeManagerInterface {
 	protected function instantiate( $interface_name, $class_name, array $args ) {
 		try {
 			if ( is_callable( $class_name ) ) {
-				$class_name = call_user_func_array( $class_name, $args );
+				$class_name = call_user_func_array( $class_name, $this->get_factory_args( $class_name, $args ) );
 			}
 
 			if ( is_string( $class_name ) ) {
@@ -415,5 +415,41 @@ class ShortcodeManager implements ShortcodeManagerInterface {
 		}
 
 		return $class_name;
+	}
+
+	/**
+	 * Preserve PHP 8 named arguments when the factory accepts them. Otherwise
+	 * use constructor order. Decide before calling so a factory only runs once.
+	 *
+	 * @param callable $factory Shortcode, parser or UI factory.
+	 * @param array    $args    Named constructor arguments in declaration order.
+	 * @return array
+	 */
+	private function get_factory_args( callable $factory, array $args ) {
+		// Subclasses may already supply positional arguments followed by named ones.
+		if ( is_int( array_key_first( $args ) ) ) {
+			return $args;
+		}
+
+		$reflection = new \ReflectionFunction( \Closure::fromCallable( $factory ) );
+		// PHP exposes __call() and __callStatic() proxies as internal methods without parameters.
+		if ( $reflection->isInternal() && 0 === $reflection->getNumberOfParameters() ) {
+			return $args;
+		}
+
+		$unmatched = $args;
+		foreach ( $reflection->getParameters() as $parameter ) {
+			if ( $parameter->isVariadic() ) {
+				return $args;
+			}
+
+			$name = $parameter->getName();
+			if ( ! $parameter->isOptional() && ! array_key_exists( $name, $args ) ) {
+				return array_values( $args );
+			}
+			unset( $unmatched[ $name ] );
+		}
+
+		return $unmatched ? array_values( $args ) : $args;
 	}
 }

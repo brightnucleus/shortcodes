@@ -37,12 +37,10 @@ if (!$wp_tests_dir) {
     }
 }
 
-// Give access to tests_add_filter() function
-if (file_exists($wp_tests_dir . '/includes/functions.php')) {
-    include_once $wp_tests_dir . '/includes/functions.php';
-} else {
-    die("WordPress test suite not found. Please run 'npm install -g @wordpress/env && wp-env start' first.\n");
+if ( ! is_file( $wp_tests_dir . '/includes/functions.php' ) || ! is_file( $wp_tests_dir . '/includes/bootstrap.php' ) ) {
+	throw new RuntimeException( 'WordPress tests missing. Start wp-env or set WP_TESTS_DIR to a directory containing includes/functions.php and includes/bootstrap.php.' );
 }
+require_once $wp_tests_dir . '/includes/functions.php';
 
 // Manually load the plugin for testing
 function _manually_load_plugin()

@@ -2,6 +2,10 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+### Fixed
+- Pass arguments in constructor order when a custom shortcode, attribute parser or UI factory uses different parameter names. Preserve existing named and variadic calls. Adapted from [@jairoprez](https://github.com/jairoprez)'s [#29](https://github.com/brightnucleus/shortcodes/pull/29) for [#28](https://github.com/brightnucleus/shortcodes/issues/28).
+
 ## [0.4.4] - 2019-01-18
 ### Changed
 - Changed `Shortcode::prepare_context()` to accept a second `$atts` argument.

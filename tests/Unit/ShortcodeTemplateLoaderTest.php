@@ -4,6 +4,11 @@ namespace BrightNucleus\Shortcode;
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Test ShortcodeTemplateLoader.
+ *
+ * @uses \BrightNucleus\Shortcode\ShortcodeTemplateLoader::__construct
+ */
 final class ShortcodeTemplateLoaderTest extends TestCase {
 
 	/**
@@ -32,7 +37,9 @@ final class ShortcodeTemplateLoaderTest extends TestCase {
 
 		$reflection = new \ReflectionClass( $loader );
 		$method = $reflection->getMethod( 'get_templates_dir' );
-		$method->setAccessible( true );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$method->setAccessible( true );
+		}
 
 		$this->assertEquals( 'test_view_dir', $method->invoke( $loader ) );
 	}

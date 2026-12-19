@@ -7,6 +7,12 @@ use BrightNucleus\Config\ConfigInterface;
 use BrightNucleus\Dependency\DependencyManagerInterface;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Test ShortcodeUI.
+ *
+ * @uses \BrightNucleus\Shortcode\ShortcodeUI::__construct
+ * @uses \BrightNucleus\Shortcode\ShortcodeUI::is_needed
+ */
 final class ShortcodeUITest extends TestCase {
 
 	/**

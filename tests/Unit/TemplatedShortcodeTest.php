@@ -7,6 +7,19 @@ use BrightNucleus\Config\ConfigInterface;
 use BrightNucleus\Dependency\DependencyManagerInterface;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Test TemplatedShortcode.
+ *
+ * @uses \BrightNucleus\Shortcode\Shortcode::__construct
+ * @uses \BrightNucleus\Shortcode\ShortcodeTemplateLoader::__construct
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::__construct
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::init_template_loader
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::get_default_filter_prefix
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::get_default_template_directory
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::get_default_template_loader_class
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::get_default_view_directory
+ * @uses \BrightNucleus\Shortcode\TemplatedShortcode::get_directory_from_view
+ */
 final class TemplatedShortcodeTest extends TestCase {
 
 	/**

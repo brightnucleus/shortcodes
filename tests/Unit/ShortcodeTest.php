@@ -16,6 +16,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Test the Shortcode class.
+ *
+ * @uses \BrightNucleus\Shortcode\ShortcodeAttsParser::__construct
+ * @uses \BrightNucleus\Shortcode\Shortcode::__construct
+ * @uses \BrightNucleus\Shortcode\Shortcode::get_tag
  */
 class ShortcodeTest extends TestCase {
 
@@ -63,7 +67,9 @@ class ShortcodeTest extends TestCase {
 
 		$reflection = new \ReflectionClass( $shortcode );
 		$context_property = $reflection->getProperty( 'context' );
-		$context_property->setAccessible( true );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$context_property->setAccessible( true );
+		}
 
 		$shortcode->add_context( [ 'key1' => 'value1' ] );
 		$context = $context_property->getValue( $shortcode );

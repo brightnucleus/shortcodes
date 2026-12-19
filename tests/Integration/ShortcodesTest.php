@@ -1,6 +1,7 @@
 <?php declare( strict_types=1 );
 
 use BrightNucleus\Config\ConfigFactory;
+use BrightNucleus\Shortcode\ShortcodeAttsParser;
 use BrightNucleus\Shortcode\ShortcodeManager;
 use BrightNucleus\View\Location\FilesystemLocation;
 use BrightNucleus\View\ViewBuilder;
@@ -33,8 +34,9 @@ final class ShortcodesTest extends WP_UnitTestCase {
 		$config = ConfigFactory::createFromArray(
 			[
 				'test_attrs' => [
-					'view' => 'some_dynamic_view',
-					'atts' => [
+					'view'               => 'shortcode',
+					'custom_atts_parser' => static fn( $options ) => new ShortcodeAttsParser( $options ),
+					'atts'               => [
 						'color' => [
 							'default' => 'blue',
 							'validate' => fn( $value ) => in_array( $value, [ 'red', 'blue', 'green' ], true ) ? $value : 'blue',
@@ -54,17 +56,17 @@ final class ShortcodesTest extends WP_UnitTestCase {
 		( new ShortcodeManager( $config, null, $viewBuilder ) )->register();
 
 		$output = do_shortcode( '[test_attrs color="red" size="large"]' );
-		$this->assertStringStartsWith( '<p>This is a dynamic view', $output );
+		$this->assertSame( '<p class="red large"></p>', $output );
 
 		$output = do_shortcode( '[test_attrs color="invalid"]' );
-		$this->assertStringStartsWith( '<p>This is a dynamic view', $output );
+		$this->assertSame( '<p class="blue medium"></p>', $output );
 	}
 
 	public function test_shortcode_with_content() {
 		$config = ConfigFactory::createFromArray(
 			[
 				'content_tag' => [
-					'view' => 'some_dynamic_view',
+					'view' => 'shortcode',
 				],
 			]
 		);
@@ -74,8 +76,8 @@ final class ShortcodesTest extends WP_UnitTestCase {
 
 		( new ShortcodeManager( $config, null, $viewBuilder ) )->register();
 
-		$output = do_shortcode( '[content_tag]This is inner content[/content_tag]' );
-		$this->assertStringStartsWith( '<p>This is a dynamic view', $output );
+		$output = do_shortcode( '[content_tag]A & B[/content_tag]' );
+		$this->assertSame( '<p>A &amp; B</p>', $output );
 	}
 
 	public function test_shortcode_manager_with_multiple_shortcodes() {

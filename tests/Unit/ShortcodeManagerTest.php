@@ -8,6 +8,11 @@ use BrightNucleus\Dependency\DependencyManagerInterface;
 use BrightNucleus\View\ViewBuilder;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Test ShortcodeManager.
+ *
+ * @uses \BrightNucleus\Shortcode\ShortcodeManager::__construct
+ */
 final class ShortcodeManagerTest extends TestCase {
 
 	/**
