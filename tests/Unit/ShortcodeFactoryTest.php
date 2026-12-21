@@ -231,4 +231,21 @@ final class ShortcodeFactoryTest extends TestCase {
 			self::assertSame( 1, $calls );
 		}
 	}
+
+	/** Invalid results must not cause another error while formatting the exception. */
+	public function test_invalid_factory_results_report_the_received_type() {
+		$results = [
+			'stdClass' => new \stdClass(),
+			'array'    => [],
+		];
+		foreach ( $results as $type => $result ) {
+			try {
+				$this->build( [ 'custom_atts_parser' => static fn() => $result ] );
+				self::fail( 'Expected a rejected parser.' );
+			} catch ( FailedToInstantiateObject $error ) {
+				self::assertStringContainsString( ShortcodeAttsParserInterface::class, $error->getMessage() );
+				self::assertStringContainsString( 'got "' . $type . '"', $error->getMessage() );
+			}
+		}
+	}
 }

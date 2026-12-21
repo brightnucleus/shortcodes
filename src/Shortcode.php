@@ -145,7 +145,9 @@ class Shortcode implements ShortcodeInterface {
 	 */
 	public function add_context( $context ) {
 		$this->context = array_filter(
-			array_merge( (array) $this->context, (array) $context )
+			array_merge( (array) $this->context, (array) $context ),
+			// WordPress passes zero as '0'. Validators can also return numeric zero.
+			static fn( $value ) => $value || is_numeric( $value )
 		);
 	}
 

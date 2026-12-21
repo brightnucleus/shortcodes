@@ -78,6 +78,10 @@ class FailedToInstantiateObject extends RuntimeException implements ShortcodeExc
 	 * @return static Instance of an exception.
 	 */
 	public static function fromInvalidObject( $factory, $interface_name ) {
+		if ( is_array( $factory ) || ( is_object( $factory ) && ! $factory instanceof \Stringable ) ) {
+			$factory = get_debug_type( $factory );
+		}
+
 		$message = sprintf(
 			'Could not instantiate object of type "%1$s", got "%2$s" instead.',
 			$interface_name,

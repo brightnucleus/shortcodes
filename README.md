@@ -81,7 +81,7 @@ $shortcodes_config = [
 		 * Omit to use default `Shortcode` class.
 		 * This can be either a fully qualified class name or a callable.
 		 */
-		'custom_class' => '\BrightNucleus\Shortcodes\Shortcode',
+		'custom_class' => '\BrightNucleus\Shortcode\Shortcode',
 
 		/* Customised ShortcodeAttsParserInterface implementation. (optional)
 		 * You can use this to completely customize the way shortcode attributes
@@ -89,7 +89,7 @@ $shortcodes_config = [
 		 * Omit to use default `ShortcodeAttsParser` class.
 		 * This can be either a fully qualified class name or a callable.
 		 */
-		'custom_atts_parser' => '\BrightNucleus\Shortcodes\ShortcodeAttsParser',
+		'custom_atts_parser' => '\BrightNucleus\Shortcode\ShortcodeAttsParser',
 
 		/* Collection of attributes that can be used with the shortcode.
 		 * These attributes will be processed by the
@@ -104,15 +104,12 @@ $shortcodes_config = [
 			 */
 			'attribute_name'    => [
 
-				/* Provided that you use the default `ShortcodeAttsParser`
-				 * implementation, you can define a `default` value for each
-				 * attribute, as well as an optional `validate` callable that
-				 * gets evaluated to a boolean.
+				/* The default parser uses `default` for omitted attributes.
+				 * For supplied attributes, `validate` must return the value
+				 * to pass to the view, including any fallback for invalid input.
 				 */
 				'default'  => 'default_value',
-				'validate' => function ( $att ) {
-					return some_validation_function( $att );
-				},
+				'validate' => 'sanitize_text_field',
 			],
 		],
 
@@ -122,7 +119,7 @@ $shortcodes_config = [
 		 * Omit to use default `ShortcodeUI` class.
 		 * This can be either a fully qualified class name or a callable.
 		 */
-		'custom_ui' => '\BrightNucleus\Shortcodes\ShortcodeUI',
+		'custom_ui' => '\BrightNucleus\Shortcode\ShortcodeUI',
 
 		/* Besides one additional keys that ShortcodeManager recognizes, the
 		 * 'ui' subkey gets passed as is to the Shortcake UI plugin.
@@ -254,13 +251,13 @@ Then, we'll need to write a template that can be rendered by the shortcode.
  * Button Shortcode Template
  */
 
-// The `$atts` array (as well as the inner `$content` variable) will be
-// available from within this template.
+// The default PHP view receives attributes by name in $context.
+// For an enclosing shortcode, $context[0] contains the inner content.
 
 ?>
 <div class="example button class">
 	<a class="button radius"
-	href="<?php echo esc_url( $atts['url'] ); ?>"><?php echo esc_html( $atts['caption'] ); ?></a>
+	href="<?php echo esc_url( $context['url'] ); ?>"><?php echo esc_html( $context['caption'] ); ?></a>
 </div>
 ```
 
@@ -309,7 +306,20 @@ The actual implementations to be used for the following interfaces can be change
 
 The Config files accepts a key for overriding each of these. You can pass either a fully qualified class name or a callable that acts as a factory.
 
-When using a callable, the arguments that are passed to that callable are the same as the constructor gets for the default implementation of each of these.
+Factories receive the arguments of the corresponding default constructor.
+On v0.5.0, PHP 8 uses the names below. The proposed 0.5.1 patch keeps
+working named calls, including reordered parameters and variadics. If a
+factory cannot accept those names, the manager calls it once in the
+listed order.
+
+| Factory | Arguments in constructor order |
+| --- | --- |
+| `custom_atts_parser` | `$config` |
+| `custom_class` | `$shortcode_tag`, `$config`, `$atts_parser`, `$dependencies`, `$view_builder` |
+| `custom_ui` | `$shortcode_tag`, `$config` (the `ui` section), `$dependencies` |
+
+A factory can return an instance or a class name. Class construction and
+external injectors still receive the original named arguments.
 
 ## Using Relative Views
 
@@ -329,9 +339,10 @@ This can be with a dependency injector, for example, to further prepare a shortc
 
 ## Using An External DI
 
-To use an external dependency injector with the default `Shortcode` implementation, you can pass an object to the `Shortcode::with_injector()` method that provides a `make( $class, $args )` method.
-
-You might need to provide an adapter to modify the `$args` argument as needed.
+Before registration, call `$shortcode_manager->with_injector( $injector )`.
+The injector must provide `make( $class, $args )`. For Bright Nucleus
+Injector, use an adapter that prefixes each argument name with `:` to
+pass the existing values directly, including objects and nulls.
 
 ## Contributing
 

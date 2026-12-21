@@ -82,6 +82,45 @@ class ShortcodeTest extends TestCase {
 	}
 
 	/**
+	 * Zero is a valid attribute in templates and script localization data.
+	 *
+	 * @covers \BrightNucleus\Shortcode\Shortcode::add_context
+	 */
+	public function test_context_keeps_zero_values() {
+		$config = new Config( [] );
+		$tag    = new class( 'counter', $config, new ShortcodeAttsParser( $config ) ) extends Shortcode {
+			/** Return the context used by templates and dependencies. */
+			public function context() {
+				return $this->context;
+			}
+		};
+		$tag->add_context(
+			[
+				'count' => '7',
+				'clear' => 'yes',
+			]
+		);
+		$tag->add_context(
+			[
+				'count'   => '0',
+				'offset'  => 0,
+				'price'   => 0.0,
+				'clear'   => null,
+				'ignored' => false,
+				'empty'   => '',
+			]
+		);
+		self::assertSame(
+			[
+				'count'  => '0',
+				'offset' => 0,
+				'price'  => 0.0,
+			],
+			$tag->context()
+		);
+	}
+
+	/**
 	 * Test the do_this method.
 	 * 
 	 * @covers \BrightNucleus\Shortcode\Shortcode::do_this

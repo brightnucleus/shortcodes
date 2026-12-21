@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## Unreleased
 ### Fixed
 - Pass arguments in constructor order when a custom shortcode, attribute parser or UI factory uses different parameter names. Preserve existing named and variadic calls. Adapted from [@jairoprez](https://github.com/jairoprez)'s [#29](https://github.com/brightnucleus/shortcodes/pull/29) for [#28](https://github.com/brightnucleus/shortcodes/issues/28).
+- Preserve zero values in the context passed to templates and script localization callbacks.
+- Report the type of an invalid factory result when it cannot be converted to a string, so callers receive `FailedToInstantiateObject`.
 
 ## [0.4.4] - 2019-01-18
 ### Changed
